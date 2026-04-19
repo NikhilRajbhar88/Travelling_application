@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}WanderWise — Plan Smart, Travel Far{% endblock %}
+{% block body %}
+<div class="landing">
+
+  <nav class="land-nav">
+    <div class="land-logo">🧭 WanderWise</div>
+    <div class="land-nav-links">
+      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.register') }}" class="btn-land">Get Started Free</a>
+    </div>
+  </nav>
+
+  <section class="hero-section">
+    <div class="hero-bg-shapes">
+      <div class="shape s1"></div>
+      <div class="shape s2"></div>
+      <div class="shape s3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">✨ AI-Powered Budget Travel Planner</div>
+      <h1>Travel More.<br>Spend <span class="accent-text">Less.</span></h1>
+      <p>Plan your dream trips on a budget with AI-generated itineraries, expense tracking, packing lists and real money-saving tips — all in one place.</p>
+      <div class="hero-btns">
+        <a href="{{ url_for('auth.register') }}" class="btn-hero-primary">Start Planning Free →</a>
+        <a href="{{ url_for('auth.login') }}" class="btn-hero-outline">I have an account</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><span>🌍</span><strong>195+</strong><small>Countries covered</small></div>
+        <div class="hstat"><span>🤖</span><strong>AI</strong><small>Itinerary generator</small></div>
+        <div class="hstat"><span>💰</span><strong>Free</strong><small>Always free to use</small></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="mockup-card">
+        <div class="mc-header">
+          <span class="mc-dot r"></span><span class="mc-dot y"></span><span class="mc-dot g"></span>
+          <span class="mc-title">Bali, Indonesia — 7 Days</span>
+        </div>
+        <div class="mc-body">
+          <div class="mc-budget">
+            <span>Budget: ₹45,000</span>
+            <div class="mc-bar"><div class="mc-fill" style="width:68%"></div></div>
+            <span class="mc-spent">₹30,600 spent · ₹14,400 left</span>
+          </div>
+          <div class="mc-days">
+            <div class="mc-day">📅 Day 1 — Arrive, Ubud rice terraces</div>
+            <div class="mc-day">📅 Day 2 — Temples & street food tour</div>
+            <div class="mc-day">📅 Day 3 — Kuta beach + sunset</div>
+          </div>
+          <div class="mc-tip">💡 <em>Eat at warungs — save 70% vs tourist restaurants!</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <h2>Everything you need for budget travel</h2>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🗺️</div>
+        <h3>AI Itinerary Generator</h3>
+        <p>Get a full day-by-day plan with budget breakdown, restaurant picks and hidden gems — instantly.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">💰</div>
+        <h3>Expense Tracker</h3>
+        <p>Log every rupee spent by category. See where your money goes with visual breakdowns.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎒</div>
+        <h3>Smart Packing Lists</h3>
+        <p>AI generates destination-specific packing lists so you never over-pack or forget essentials.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🤖</div>
+        <h3>Travel AI Chat</h3>
+        <p>Ask anything — visa rules, cheap flights, local scams, best street food. Get instant answers.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔍</div>
+        <h3>Destination Explorer</h3>
+        <p>Research any destination with AI-powered budget guides, free activities and local tips.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">💫</div>
+        <h3>Wishlist & Saved Places</h3>
+        <p>Save destinations to your travel wishlist and plan future trips whenever you're ready.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Ready to travel smarter?</h2>
+    <p>Join thousands of budget travelers using WanderWise to explore the world without breaking the bank.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn-hero-primary">Create Free Account →</a>
+  </section>
+
+  <footer class="land-footer">
+    <p>© 2026 WanderWise · Budget Travel AI Planner · Built with ❤️</p>
+  </footer>
+</div>
+{% endblock %}

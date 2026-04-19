@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🧭</span>
+      <div>
+        <div class="logo-name">WanderWise</div>
+        <div class="logo-sub">Budget Travel AI</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard.home') }}" class="nav-link {% if request.endpoint == 'dashboard.home' %}active{% endif %}">
+        <i class="fas fa-compass"></i><span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('dashboard.new_trip') }}" class="nav-link {% if request.endpoint == 'dashboard.new_trip' %}active{% endif %}">
+        <i class="fas fa-plus-circle"></i><span>Plan a Trip</span>
+      </a>
+      <a href="{{ url_for('dashboard.explore') }}" class="nav-link {% if request.endpoint == 'dashboard.explore' %}active{% endif %}">
+        <i class="fas fa-globe"></i><span>Explore</span>
+      </a>
+      <a href="{{ url_for('dashboard.chat') }}" class="nav-link {% if request.endpoint == 'dashboard.chat' %}active{% endif %}">
+        <i class="fas fa-robot"></i><span>AI Assistant</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-av">{{ current_user.name[0].upper() }}</div>
+      <div class="user-inf">
+        <div class="user-nm">{{ current_user.name.split()[0] }}</div>
+        <div class="user-em">{{ current_user.currency }} · {{ current_user.home_country }}</div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="logout-ic" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-area">
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+      <div class="topbar-right">
+        <a href="{{ url_for('dashboard.new_trip') }}" class="btn-topbar">
+          <i class="fas fa-plus"></i> New Trip
+        </a>
+      </div>
+    </div>
+    <div class="page-body">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}AI Travel Assistant{% endblock %}
+{% block page_title %}AI Travel Assistant{% endblock %}
+{% block content %}
+
+<div class="chat-layout">
+  <div class="chat-sidebar">
+    <h3>🤖 Travel AI</h3>
+    <p class="chat-desc">Ask me anything about budget travel — destinations, visas, cheap flights, local tips and more!</p>
+
+    <div class="form-group">
+      <label>Context (optional)</label>
+      <select id="ctx-trip">
+        <option value="">General travel advice</option>
+        {% for trip in trips %}
+        <option value="{{ trip.destination }}" data-budget="{{ trip.budget }}" data-currency="{{ trip.currency }}">
+          {{ trip.destination }}, {{ trip.country }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="quick-prompts">
+      <p class="qp-label">Quick Questions</p>
+      <button class="qp-btn" onclick="setMsg('What are the cheapest countries to travel to from India?')">💰 Cheapest destinations</button>
+      <button class="qp-btn" onclick="setMsg('How do I find cheap flights?')">✈️ Cheap flight tips</button>
+      <button class="qp-btn" onclick="setMsg('What apps should every budget traveler have?')">📱 Must-have apps</button>
+      <button class="qp-btn" onclick="setMsg('How do I stay safe while traveling solo on a budget?')">🔒 Safety tips</button>
+      <button class="qp-btn" onclick="setMsg('How do I handle money and currency exchange abroad?')">💱 Currency tips</button>
+      <button class="qp-btn" onclick="setMsg('What should I know about travel insurance?')">🏥 Travel insurance</button>
+    </div>
+  </div>
+
+  <div class="chat-main">
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg ai-msg">
+        <div class="msg-av">🤖</div>
+        <div class="msg-bubble">
+          <strong>Hey! I'm your WanderWise AI travel assistant.</strong><br><br>
+          I can help you with budget destinations, cheap flights, visa info, local tips, packing advice and much more.<br><br>
+          What's on your travel mind? 🌍
+        </div>
+      </div>
+      {% for chat in history %}
+      <div class="chat-msg user-msg">
+        <div class="msg-bubble user-bubble">{{ chat.message }}</div>
+        <div class="msg-av user-av">{{ current_user.name[0] }}</div>
+      </div>
+      <div class="chat-msg ai-msg">
+        <div class="msg-av">🤖</div>
+        <div class="msg-bubble markdown-content">{{ chat.response }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="chat-input-area">
+      <div id="typing-ind" style="display:none" class="typing-ind">
+        <span></span><span></span><span></span> WanderWise AI is thinking...
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chat-input" placeholder="Ask about any destination, budget tips, visa info..." rows="1"
+          onkeydown="handleEnter(event)"></textarea>
+        <button class="send-btn" onclick="sendMessage()" id="send-btn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+// Render existing markdown
+document.querySelectorAll('.markdown-content').forEach(el => {
+  el.innerHTML = marked.parse(el.textContent);
+});
+
+function setMsg(text) { document.getElementById('chat-input').value = text; }
+
+function handleEnter(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  const tripSelect = document.getElementById('ctx-trip');
+  const destination = tripSelect.value;
+  const opt = tripSelect.options[tripSelect.selectedIndex];
+  const budget = opt.dataset.budget || '';
+  const currency = opt.dataset.currency || '{{ current_user.currency }}';
+
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div class="chat-msg user-msg">
+    <div class="msg-bubble user-bubble">${escHtml(msg)}</div>
+    <div class="msg-av user-av">{{ current_user.name[0] }}</div>
+  </div>`;
+  input.value = ''; input.style.height = 'auto';
+  document.getElementById('typing-ind').style.display = 'flex';
+  document.getElementById('send-btn').disabled = true;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const r = await fetch('/app/chat/send', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg, destination, budget, currency})
+    });
+    const d = await r.json();
+    document.getElementById('typing-ind').style.display = 'none';
+    document.getElementById('send-btn').disabled = false;
+    const content = d.error ? `❌ ${d.error}` : marked.parse(d.response);
+    msgs.innerHTML += `<div class="chat-msg ai-msg">
+      <div class="msg-av">🤖</div>
+      <div class="msg-bubble markdown-content">${content}</div>
+    </div>`;
+  } catch(e) {
+    document.getElementById('typing-ind').style.display = 'none';
+    document.getElementById('send-btn').disabled = false;
+    msgs.innerHTML += `<div class="chat-msg ai-msg"><div class="msg-av">🤖</div><div class="msg-bubble">❌ Network error. Please try again.</div></div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function escHtml(t) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(t));
+  return d.innerHTML;
+}
+
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+
+document.getElementById('chat-messages').scrollTop = 999999;
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Plan a Trip{% endblock %}
+{% block page_title %}Plan a New Trip{% endblock %}
+{% block content %}
+
+<div class="form-page">
+  <div class="form-card">
+    <div class="form-hero">
+      <div class="form-hero-icon">🗺️</div>
+      <h2>Where are you headed?</h2>
+      <p>Tell us your trip details and we'll build your budget plan with AI</p>
+    </div>
+
+    <form method="POST" class="trip-form">
+      <div class="form-section">
+        <h3>📍 Destination</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>City / Destination *</label>
+            <input type="text" name="destination" placeholder="e.g. Bali, Paris, Bangkok" required>
+          </div>
+          <div class="form-group">
+            <label>Country *</label>
+            <input type="text" name="country" placeholder="e.g. Indonesia, France, Thailand" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>📅 Trip Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Duration (days) *</label>
+            <input type="number" name="duration_days" min="1" max="365" value="7" required>
+          </div>
+          <div class="form-group">
+            <label>Number of Travelers</label>
+            <input type="number" name="travelers" min="1" max="20" value="1">
+          </div>
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" name="start_date">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>💰 Budget</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Budget *</label>
+            <input type="number" name="budget" min="1" step="100" placeholder="50000" required>
+          </div>
+          <div class="form-group">
+            <label>Currency</label>
+            <select name="currency">
+              {% for c in currencies %}
+              <option value="{{ c }}" {% if c == current_user.currency %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Travel Style</label>
+            <select name="travel_style">
+              <option value="budget">🎒 Backpacker Budget</option>
+              <option value="moderate">🏨 Moderate Comfort</option>
+              <option value="comfort">✨ Comfortable</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>🎯 Your Interests</h3>
+        <div class="form-group">
+          <label>What do you enjoy? (helps AI personalize itinerary)</label>
+          <input type="text" name="interests" placeholder="e.g. beaches, temples, food, hiking, photography, nightlife, museums">
+        </div>
+        <div class="interest-tags">
+          <span class="itag" onclick="addInterest(this)">🏖️ Beaches</span>
+          <span class="itag" onclick="addInterest(this)">🏛️ History</span>
+          <span class="itag" onclick="addInterest(this)">🍜 Street Food</span>
+          <span class="itag" onclick="addInterest(this)">🥾 Hiking</span>
+          <span class="itag" onclick="addInterest(this)">📸 Photography</span>
+          <span class="itag" onclick="addInterest(this)">🌙 Nightlife</span>
+          <span class="itag" onclick="addInterest(this)">🛕 Temples</span>
+          <span class="itag" onclick="addInterest(this)">🛍️ Shopping</span>
+          <span class="itag" onclick="addInterest(this)">🎭 Culture</span>
+          <span class="itag" onclick="addInterest(this)">🏄 Adventure</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit btn-large">
+        <i class="fas fa-rocket"></i> Create Trip Plan
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+function addInterest(el) {
+  const input = document.querySelector('input[name="interests"]');
+  const tag = el.textContent.replace(/[^\w\s]/g, '').trim();
+  const cur = input.value;
+  if (!cur.toLowerCase().includes(tag.toLowerCase())) {
+    input.value = cur ? cur + ', ' + tag : tag;
+  }
+  el.classList.toggle('itag-active');
+}
+</script>
+{% endblock %}

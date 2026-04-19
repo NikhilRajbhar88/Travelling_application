@@ -1,0 +1,126 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}My Travel Hub{% endblock %}
+{% block content %}
+
+<!-- Welcome Banner -->
+<div class="welcome-strip">
+  <div>
+    <h2>Hey {{ current_user.name.split()[0] }}! Ready to explore? ✈️</h2>
+    <p>Plan smarter, travel farther, spend less.</p>
+  </div>
+  <a href="{{ url_for('dashboard.new_trip') }}" class="btn-primary">+ Plan New Trip</a>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-tile">
+    <div class="stat-emoji">✈️</div>
+    <div class="stat-val">{{ total_trips }}</div>
+    <div class="stat-lbl">Trips Planned</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-emoji">🌍</div>
+    <div class="stat-val">{{ countries }}</div>
+    <div class="stat-lbl">Countries</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-emoji">💰</div>
+    <div class="stat-val">{{ current_user.currency }} {{ '{:,.0f}'.format(total_saved) }}</div>
+    <div class="stat-lbl">Total Tracked</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-emoji">💫</div>
+    <div class="stat-val">{{ saved|length }}</div>
+    <div class="stat-lbl">Wishlist Places</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="{{ url_for('dashboard.new_trip') }}" class="qa-card qa-blue">
+    <div class="qa-icon">🗺️</div>
+    <div class="qa-title">Plan a Trip</div>
+    <div class="qa-desc">AI itinerary + budget</div>
+  </a>
+  <a href="{{ url_for('dashboard.explore') }}" class="qa-card qa-green">
+    <div class="qa-icon">🔍</div>
+    <div class="qa-title">Explore</div>
+    <div class="qa-desc">Research destinations</div>
+  </a>
+  <a href="{{ url_for('dashboard.chat') }}" class="qa-card qa-orange">
+    <div class="qa-icon">🤖</div>
+    <div class="qa-title">AI Chat</div>
+    <div class="qa-desc">Ask travel questions</div>
+  </a>
+</div>
+
+<!-- Two column layout -->
+<div class="home-grid">
+
+  <!-- My Trips -->
+  <div class="home-panel">
+    <div class="panel-hdr">
+      <h3>✈️ My Trips</h3>
+      <a href="{{ url_for('dashboard.new_trip') }}" class="panel-link">+ New</a>
+    </div>
+    {% if trips %}
+      {% for trip in trips[:5] %}
+      <a href="{{ url_for('dashboard.trip_detail', trip_id=trip.id) }}" class="trip-row">
+        <div class="trip-flag">{{ trip.destination[0] }}</div>
+        <div class="trip-inf">
+          <div class="trip-name">{{ trip.destination }}</div>
+          <div class="trip-meta">{{ trip.country }} · {{ trip.duration_days }}d · {{ trip.currency }} {{ '{:,.0f}'.format(trip.budget) }}</div>
+        </div>
+        <div class="trip-right">
+          <span class="trip-status st-{{ trip.status }}">{{ trip.status }}</span>
+          <div class="mini-bar">
+            <div class="mini-fill {% if trip.budget_percent > 85 %}fill-red{% elif trip.budget_percent > 60 %}fill-orange{% else %}fill-green{% endif %}"
+                 style="width:{{ trip.budget_percent }}%"></div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div class="empty-panel">
+        <p>No trips yet!</p>
+        <a href="{{ url_for('dashboard.new_trip') }}" class="btn-primary btn-sm">Plan your first trip →</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Wishlist -->
+  <div class="home-panel">
+    <div class="panel-hdr">
+      <h3>💫 Travel Wishlist</h3>
+    </div>
+    {% if saved %}
+      {% for place in saved %}
+      <div class="saved-row">
+        <div>
+          <div class="saved-name">{{ place.place_name }}</div>
+          <div class="saved-country">{{ place.country }}</div>
+          {% if place.notes %}<div class="saved-notes">{{ place.notes[:60] }}</div>{% endif %}
+        </div>
+        <form method="POST" action="{{ url_for('dashboard.delete_saved', place_id=place.id) }}">
+          <button type="submit" class="del-btn" title="Remove">×</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-panel"><p>Your wishlist is empty.</p></div>
+    {% endif %}
+
+    <!-- Add to wishlist -->
+    <div class="add-wish">
+      <form method="POST" action="{{ url_for('dashboard.save_place') }}">
+        <input type="text" name="place_name" placeholder="Place name..." required>
+        <input type="text" name="country" placeholder="Country..." required>
+        <input type="text" name="notes" placeholder="Why you want to go...">
+        <button type="submit" class="btn-primary btn-sm">Add to Wishlist 💫</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

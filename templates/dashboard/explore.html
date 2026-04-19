@@ -1,0 +1,103 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Explore Destinations{% endblock %}
+{% block page_title %}Explore Destinations{% endblock %}
+{% block content %}
+
+<div class="explore-page">
+  <div class="explore-hero">
+    <h2>🔍 Research Any Destination</h2>
+    <p>Get AI-powered budget guides, free activities, local tips and scam alerts for anywhere in the world.</p>
+  </div>
+
+  <div class="explore-form-card">
+    <div class="form-row">
+      <div class="form-group flex-2">
+        <label>Destination</label>
+        <input type="text" id="exp-dest" placeholder="e.g. Bangkok, Morocco, Peru, Japan..." required>
+      </div>
+      <div class="form-group">
+        <label>Budget ({{ current_user.currency }})</label>
+        <input type="number" id="exp-budget" placeholder="30000" min="0">
+      </div>
+      <div class="form-group">
+        <label>Travelers</label>
+        <input type="number" id="exp-travelers" value="1" min="1" max="20">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="exploreDestination()">
+      <i class="fas fa-search"></i> Get Budget Guide
+    </button>
+  </div>
+
+  <!-- Popular destinations -->
+  <div class="popular-dests">
+    <h3>🔥 Popular Budget Destinations</h3>
+    <div class="dest-chips">
+      <span class="dest-chip" onclick="quickExplore('Bali, Indonesia')">🌴 Bali</span>
+      <span class="dest-chip" onclick="quickExplore('Bangkok, Thailand')">🛕 Bangkok</span>
+      <span class="dest-chip" onclick="quickExplore('Vietnam')">🍜 Vietnam</span>
+      <span class="dest-chip" onclick="quickExplore('Nepal')">🏔️ Nepal</span>
+      <span class="dest-chip" onclick="quickExplore('Portugal')">🌊 Portugal</span>
+      <span class="dest-chip" onclick="quickExplore('Morocco')">🕌 Morocco</span>
+      <span class="dest-chip" onclick="quickExplore('Sri Lanka')">🌿 Sri Lanka</span>
+      <span class="dest-chip" onclick="quickExplore('Mexico')">🌮 Mexico</span>
+      <span class="dest-chip" onclick="quickExplore('Budapest, Hungary')">🏰 Budapest</span>
+      <span class="dest-chip" onclick="quickExplore('Cambodia')">🛖 Cambodia</span>
+      <span class="dest-chip" onclick="quickExplore('Goa, India')">🌅 Goa</span>
+      <span class="dest-chip" onclick="quickExplore('Istanbul, Turkey')">🕌 Istanbul</span>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div id="explore-output" style="display:none" class="explore-output">
+    <div id="explore-loading" class="ai-loading">
+      <div class="ai-spinner"></div>
+      <p>Researching destination...</p>
+    </div>
+    <div id="explore-content" class="markdown-content" style="display:none"></div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+async function exploreDestination() {
+  const dest = document.getElementById('exp-dest').value.trim();
+  const budget = document.getElementById('exp-budget').value;
+  const travelers = document.getElementById('exp-travelers').value;
+  if (!dest) { alert('Please enter a destination'); return; }
+  doExplore(dest, budget, travelers);
+}
+
+function quickExplore(dest) {
+  document.getElementById('exp-dest').value = dest;
+  doExplore(dest, '', 1);
+}
+
+async function doExplore(dest, budget, travelers) {
+  const out = document.getElementById('explore-output');
+  out.style.display = 'block';
+  document.getElementById('explore-loading').style.display = 'flex';
+  document.getElementById('explore-content').style.display = 'none';
+  out.scrollIntoView({behavior: 'smooth'});
+
+  try {
+    const r = await fetch('/app/explore/destination', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({destination: dest, budget, currency: '{{ current_user.currency }}', travelers})
+    });
+    const d = await r.json();
+    document.getElementById('explore-loading').style.display = 'none';
+    const c = document.getElementById('explore-content');
+    c.style.display = 'block';
+    c.innerHTML = d.error ? `<p class="error-txt">❌ ${d.error}</p>` : marked.parse(d.content);
+  } catch(e) {
+    document.getElementById('explore-loading').style.display = 'none';
+    document.getElementById('explore-content').style.display = 'block';
+    document.getElementById('explore-content').innerHTML = `<p class="error-txt">❌ ${e.message}</p>`;
+  }
+}
+</script>
+{% endblock %}

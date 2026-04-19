@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Login — WanderWise{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-left">
+    <a href="{{ url_for('auth.index') }}" class="back-home">← Back</a>
+    <div class="auth-brand">
+      <div class="auth-logo">🧭</div>
+      <h1>WanderWise</h1>
+      <p>Your AI-powered budget travel planner</p>
+    </div>
+    <div class="auth-perks">
+      <div class="perk"><span>🗺️</span> AI trip itineraries in seconds</div>
+      <div class="perk"><span>💰</span> Real-time expense tracking</div>
+      <div class="perk"><span>🎒</span> Smart packing lists</div>
+      <div class="perk"><span>🤖</span> 24/7 travel AI assistant</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-card">
+      <h2>Welcome back 👋</h2>
+      <p class="auth-sub">Sign in to continue your adventure</p>
+      <form method="POST">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="you@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Your password" required>
+        </div>
+        <button type="submit" class="btn-submit">Sign In <i class="fas fa-arrow-right"></i></button>
+      </form>
+      <p class="auth-switch">Don't have an account? <a href="{{ url_for('auth.register') }}">Register free</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
